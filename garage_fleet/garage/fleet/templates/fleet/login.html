@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вход — АвтоПарк</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Source Sans 3', sans-serif;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0d1b2a 0%, #1b2d42 50%, #243b55 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Background pattern */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(201,168,76,0.03) 0px,
+    rgba(201,168,76,0.03) 1px,
+    transparent 1px,
+    transparent 60px
+  );
+  pointer-events: none;
+}
+
+.login-container {
+  width: 440px;
+  background: rgba(255,255,255,0.97);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.4), 0 0 0 1px rgba(201,168,76,0.2);
+  position: relative;
+  z-index: 1;
+}
+
+.login-header {
+  background: linear-gradient(135deg, #0d1b2a, #1b2d42);
+  padding: 40px 40px 32px;
+  text-align: center;
+  position: relative;
+}
+
+.login-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #c9a84c, #e8c97a, #c9a84c);
+}
+
+/* RF Flag in header */
+.flag-top {
+  display: inline-flex;
+  flex-direction: column;
+  width: 48px; height: 32px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255,255,255,0.2);
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+.flag-top .s { flex: 1; }
+.flag-top .s1 { background: white; }
+.flag-top .s2 { background: #0039a6; }
+.flag-top .s3 { background: #d42b2b; }
+
+.login-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  color: #c9a84c;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.login-tagline {
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-top: 6px;
+}
+
+.login-body { padding: 36px 40px 40px; }
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #0d1b2a;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-bottom: 8px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid rgba(0,0,0,0.12);
+  border-radius: 10px;
+  font-size: 15px;
+  font-family: 'Source Sans 3', sans-serif;
+  color: #0d1b2a;
+  background: white;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: #c9a84c;
+  box-shadow: 0 0 0 3px rgba(201,168,76,0.2);
+}
+
+.btn-login {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #0d1b2a, #1b2d42);
+  color: #c9a84c;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: 'Source Sans 3', sans-serif;
+  cursor: pointer;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 8px;
+  transition: all 0.2s;
+  box-shadow: 0 4px 16px rgba(13,27,42,0.3);
+}
+
+.btn-login:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(13,27,42,0.4);
+}
+
+.alert {
+  padding: 12px 16px;
+  background: rgba(212,43,43,0.08);
+  color: #d42b2b;
+  border: 1px solid rgba(212,43,43,0.2);
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Clock on login page */
+.clock-container {
+  position: fixed;
+  top: 24px; right: 24px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.clock-time {
+  font-size: 10px;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 1px;
+}
+
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201,168,76,0.3), transparent);
+  margin: 24px 0;
+}
+</style>
+</head>
+<body>
+
+<div class="clock-container">
+  <svg width="60" height="60" viewBox="0 0 52 52" id="loginClock">
+    <circle cx="26" cy="26" r="25" fill="white" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+    <g stroke="#ccc" stroke-width="0.8" id="minMarksL"></g>
+    <g stroke="#555" stroke-width="1.5">
+      <line x1="26" y1="3" x2="26" y2="8"/>
+      <line x1="26" y1="44" x2="26" y2="49"/>
+      <line x1="3" y1="26" x2="8" y2="26"/>
+      <line x1="44" y1="26" x2="49" y2="26"/>
+    </g>
+    <line id="lhH" x1="26" y1="26" x2="26" y2="13" stroke="#1b2d42" stroke-width="2.5" stroke-linecap="round"/>
+    <line id="lmH" x1="26" y1="26" x2="26" y2="9" stroke="#1b2d42" stroke-width="1.8" stroke-linecap="round"/>
+    <line id="lsH" x1="26" y1="30" x2="26" y2="7" stroke="#d42b2b" stroke-width="1" stroke-linecap="round"/>
+    <circle cx="26" cy="26" r="2.5" fill="#1b2d42"/>
+    <circle cx="26" cy="26" r="1" fill="white"/>
+  </svg>
+  <span class="clock-time" id="lClockText">00:00:00</span>
+</div>
+
+<div class="login-container">
+  <div class="login-header">
+    <div class="flag-top">
+      <div class="s s1"></div>
+      <div class="s s2"></div>
+      <div class="s s3"></div>
+    </div>
+    <div class="login-logo">АвтоПарк</div>
+    <div class="login-tagline">Система учёта пробега транспортных средств</div>
+  </div>
+
+  <div class="login-body">
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="alert">✕ {{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label" for="id_username">Логин</label>
+        <input type="text" name="username" id="id_username" class="form-control" placeholder="Введите логин" autofocus>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="id_password">Пароль</label>
+        <input type="password" name="password" id="id_password" class="form-control" placeholder="Введите пароль">
+      </div>
+      <button type="submit" class="btn-login">Войти в систему</button>
+    </form>
+
+    <div class="divider"></div>
+    <p style="text-align:center; font-size:12px; color:#999;">Система управления автомобильным парком</p>
+  </div>
+</div>
+
+<script>
+(function() {
+  const g = document.getElementById('minMarksL');
+  for (let i = 0; i < 60; i++) {
+    if (i % 5 === 0) continue;
+    const angle = (i / 60) * 360;
+    const r = Math.PI / 180 * angle;
+    const x1 = 26 + 23 * Math.sin(r), y1 = 26 - 23 * Math.cos(r);
+    const x2 = 26 + 21 * Math.sin(r), y2 = 26 - 21 * Math.cos(r);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+    g.appendChild(line);
+  }
+  function tick() {
+    const now = new Date();
+    const h = now.getHours() % 12, m = now.getMinutes(), s = now.getSeconds();
+    document.getElementById('lhH').setAttribute('transform', `rotate(${(h*60+m)/720*360}, 26, 26)`);
+    document.getElementById('lmH').setAttribute('transform', `rotate(${(m*60+s)/3600*360}, 26, 26)`);
+    document.getElementById('lsH').setAttribute('transform', `rotate(${s/60*360}, 26, 26)`);
+    document.getElementById('lClockText').textContent =
+      String(now.getHours()).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  }
+  tick(); setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>

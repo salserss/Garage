@@ -1,0 +1,68 @@
+{% extends 'fleet/base.html' %}
+{% block title %}Автомобили{% endblock %}
+{% block topbar_title %}Автомобили{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Автомобильный парк</h1>
+    <p class="page-subtitle">Управление транспортными средствами гаража</p>
+  </div>
+  {% if user.is_staff %}
+  <a href="{% url 'vehicle_add' %}" class="btn btn-gold">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Добавить автомобиль
+  </a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Марка</th>
+          <th>Гос. номер</th>
+          <th>Тип</th>
+          <th>VIN</th>
+          <th>Год</th>
+          <th>Топливо</th>
+          <th>Водитель</th>
+          {% if user.is_staff %}<th>Действия</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in vehicles %}
+        <tr>
+          <td><strong>{{ v.brand }}</strong></td>
+          <td><span class="badge badge-navy">{{ v.license_plate }}</span></td>
+          <td class="td-muted">{{ v.vehicle_type }}</td>
+          <td class="td-muted" style="font-family:monospace; font-size:12px;">{{ v.vin }}</td>
+          <td>{{ v.year }}</td>
+          <td><span class="badge badge-fuel">{{ v.fuel_type }}</span></td>
+          <td>
+            {% if v.driver %}{{ v.driver.full_name }}
+            {% else %}<span class="no-data-pill">Не назначен</span>{% endif %}
+          </td>
+          {% if user.is_staff %}
+          <td>
+            <div class="action-bar">
+              <a href="{% url 'vehicle_edit' v.pk %}" class="btn btn-outline btn-sm">Изменить</a>
+              <a href="{% url 'vehicle_delete' v.pk %}" class="btn btn-danger btn-sm">Удалить</a>
+            </div>
+          </td>
+          {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="8">
+          <div class="empty-state">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v9a2 2 0 01-2 2h-3"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+            <p>Автомобили не добавлены</p>
+          </div>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

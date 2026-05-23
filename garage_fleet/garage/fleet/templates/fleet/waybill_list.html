@@ -1,0 +1,71 @@
+{% extends 'fleet/base.html' %}
+{% block title %}Путевые листы{% endblock %}
+{% block topbar_title %}Путевые листы{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Путевые листы</h1>
+    <p class="page-subtitle">История рейсов и расхода топлива</p>
+  </div>
+  <a href="{% url 'waybill_add' %}" class="btn btn-gold">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Новый путевой лист
+  </a>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>№ листа</th>
+          <th>Дата</th>
+          <th>Автомобиль</th>
+          <th>Водитель</th>
+          <th>Одометр до / после</th>
+          <th>Пройдено, км</th>
+          <th>Топливо до</th>
+          <th>Получено</th>
+          <th>Израсходовано</th>
+          <th>Топливо после</th>
+          {% if user.is_staff %}<th></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for wb in waybills %}
+        <tr>
+          <td><strong>{{ wb.waybill_number }}</strong></td>
+          <td>{{ wb.date|date:"d.m.Y" }}</td>
+          <td>
+            <strong>{{ wb.vehicle.license_plate }}</strong><br>
+            <span class="td-muted">{{ wb.vehicle.brand }}</span>
+          </td>
+          <td class="td-muted">{{ wb.driver.full_name|default:"—" }}</td>
+          <td class="td-muted" style="font-variant-numeric:tabular-nums;">
+            {{ wb.odometer_before }} → {{ wb.odometer_after }}
+          </td>
+          <td><strong>{{ wb.km_driven }}</strong></td>
+          <td>{{ wb.fuel_before }}</td>
+          <td style="color:#15803d;">+{{ wb.fuel_received }}</td>
+          <td style="color:#d42b2b;">−{{ wb.fuel_spent }}</td>
+          <td><strong>{{ wb.fuel_after }}</strong></td>
+          {% if user.is_staff %}
+          <td>
+            <a href="{% url 'waybill_delete' wb.pk %}" class="btn btn-danger btn-sm">Удалить</a>
+          </td>
+          {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="11">
+          <div class="empty-state">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+            <p>Путевых листов пока нет</p>
+          </div>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

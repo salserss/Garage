@@ -1,0 +1,127 @@
+{% extends 'fleet/base.html' %}
+{% block title %}Панель управления{% endblock %}
+{% block topbar_title %}Панель управления{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Добро пожаловать, {{ user.get_full_name|default:user.username }}</h1>
+    <p class="page-subtitle">Система учёта пробега и расхода топлива автомобильного парка</p>
+  </div>
+  <div class="action-bar">
+    <a href="{% url 'waybill_add' %}" class="btn btn-gold">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Новый путевой лист
+    </a>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v9a2 2 0 01-2 2h-3"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+    </div>
+    <div class="stat-value">{{ total_vehicles }}</div>
+    <div class="stat-label">Автомобилей в парке</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    </div>
+    <div class="stat-value">{{ total_drivers }}</div>
+    <div class="stat-label">Водителей</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+    </div>
+    <div class="stat-value">{{ total_waybills }}</div>
+    <div class="stat-label">Всего путевых листов</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </div>
+    <div class="stat-value">{{ today_waybills }}</div>
+    <div class="stat-label">Листов сегодня</div>
+  </div>
+</div>
+
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px;">
+
+<!-- Vehicles -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Автомобили парка</span>
+    {% if user.is_staff %}
+    <a href="{% url 'vehicle_add' %}" class="btn btn-primary btn-sm">+ Добавить</a>
+    {% endif %}
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Марка / Номер</th>
+          <th>Топливо</th>
+          <th>Водитель</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in vehicles %}
+        <tr>
+          <td>
+            <strong>{{ v.brand }}</strong><br>
+            <span class="td-muted">{{ v.license_plate }}</span>
+          </td>
+          <td><span class="badge badge-fuel">{{ v.fuel_type }}</span></td>
+          <td>
+            {% if v.driver %}{{ v.driver.full_name }}
+            {% else %}<span class="no-data-pill">Не назначен</span>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" style="text-align:center; color:#999; padding:30px;">Нет автомобилей</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Recent Waybills -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Последние путевые листы</span>
+    <a href="{% url 'waybill_list' %}" class="btn btn-outline btn-sm">Все листы</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>№ / Дата</th>
+          <th>Автомобиль</th>
+          <th>Км</th>
+          <th>Топливо, л</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for wb in recent_waybills %}
+        <tr>
+          <td>
+            <strong>{{ wb.waybill_number }}</strong><br>
+            <span class="td-muted">{{ wb.date|date:"d.m.Y" }}</span>
+          </td>
+          <td>{{ wb.vehicle.license_plate }}</td>
+          <td><strong>{{ wb.km_driven }}</strong></td>
+          <td>{{ wb.fuel_spent }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" style="text-align:center; color:#999; padding:30px;">Нет данных</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+{% endblock %}

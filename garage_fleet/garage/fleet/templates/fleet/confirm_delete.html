@@ -1,0 +1,23 @@
+{% extends 'fleet/base.html' %}
+{% block title %}Подтверждение удаления{% endblock %}
+{% block topbar_title %}Удаление{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Подтверждение удаления</h1>
+</div>
+<div class="card" style="max-width:500px;">
+  <div class="card-body" style="text-align:center; padding:40px;">
+    <div style="width:64px;height:64px;background:rgba(212,43,43,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d42b2b" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19,6l-1,14a2,2,0,0,1-2,2H8a2,2,0,0,1-2-2L5,6"/><path d="M10,11v6"/><path d="M14,11v6"/></svg>
+    </div>
+    <h2 style="font-family:'Playfair Display',serif; margin-bottom:10px; color:#0d1b2a;">Удалить {{ type }}?</h2>
+    <p style="color:#6b7280; margin-bottom:28px;">Вы уверены, что хотите удалить: <strong>{{ object }}</strong>? Это действие необратимо.</p>
+    <form method="post" style="display:flex; gap:12px; justify-content:center;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Да, удалить</button>
+      <a href="javascript:history.back()" class="btn btn-outline">Отмена</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

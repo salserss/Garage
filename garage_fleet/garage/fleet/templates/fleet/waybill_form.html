@@ -1,0 +1,170 @@
+{% extends 'fleet/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block topbar_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ title }}</h1>
+    <p class="page-subtitle">Заполните данные о рейсе автомобиля</p>
+  </div>
+  <a href="{% url 'waybill_list' %}" class="btn btn-outline">← К путевым листам</a>
+</div>
+
+<div class="card" style="max-width: 920px;">
+  <div class="card-header">
+    <span class="card-title">Данные путевого листа</span>
+    <span class="badge badge-navy" style="font-size:11px;">Поля с автоподсчётом выделены</span>
+  </div>
+  <div class="card-body">
+    <form method="post" id="waybillForm">
+      {% csrf_token %}
+
+      <!-- Step 1: Vehicle -->
+      <div style="margin-bottom:24px;">
+        <div class="form-group">
+          <label class="form-label">{{ form.vehicle.label }} <span style="color:#d42b2b;">*</span></label>
+          {{ form.vehicle }}
+          <span class="form-hint">Выберите автомобиль — данные одометра и топлива подгрузятся автоматически</span>
+        </div>
+      </div>
+
+      <hr class="gold-divider">
+
+      <!-- Step 2: Date & Number -->
+      <div class="form-grid form-grid-2" style="margin-bottom:20px;">
+        <div class="form-group">
+          <label class="form-label">{{ form.date.label }} <span style="color:#d42b2b;">*</span></label>
+          {{ form.date }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ form.waybill_number.label }} <span style="color:#d42b2b;">*</span></label>
+          {{ form.waybill_number }}
+        </div>
+      </div>
+
+      <hr class="gold-divider">
+
+      <!-- Before trip -->
+      <div style="margin-bottom:8px; font-family:'Playfair Display',serif; font-size:14px; color:#6b7280; text-transform:uppercase; letter-spacing:1px;">Перед выездом</div>
+      <div class="form-grid form-grid-2" style="margin-bottom:20px;">
+        <div class="form-group">
+          <label class="form-label">{{ form.fuel_before.label }}</label>
+          {{ form.fuel_before }}
+          <span id="fuelBeforeNote" class="field-placeholder-note" style="display:none;">нет данных (первая запись)</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ form.odometer_before.label }}</label>
+          {{ form.odometer_before }}
+          <span id="odoBeforeNote" class="field-placeholder-note" style="display:none;">нет данных (первая запись)</span>
+        </div>
+      </div>
+
+      <hr class="gold-divider">
+
+      <!-- Trip data -->
+      <div style="margin-bottom:8px; font-family:'Playfair Display',serif; font-size:14px; color:#6b7280; text-transform:uppercase; letter-spacing:1px;">Данные рейса</div>
+      <div class="form-grid form-grid-3" style="margin-bottom:20px;">
+        <div class="form-group">
+          <label class="form-label">{{ form.km_driven.label }}</label>
+          {{ form.km_driven }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ form.fuel_received.label }}</label>
+          {{ form.fuel_received }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ form.fuel_spent.label }}</label>
+          {{ form.fuel_spent }}
+        </div>
+      </div>
+
+      <hr class="gold-divider">
+
+      <!-- Auto-calculated: After trip -->
+      <div style="margin-bottom:8px; font-family:'Playfair Display',serif; font-size:14px; color:#6b7280; text-transform:uppercase; letter-spacing:1px;">После рейса — рассчитывается автоматически</div>
+      <div class="form-grid form-grid-2" style="margin-bottom:28px;">
+        <div class="form-group">
+          <label class="form-label">Остаток топлива после рейса (л)</label>
+          <input type="text" id="fuelAfter" class="form-control auto-field" readonly placeholder="= топливо до + получено − израсходовано">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Показания одометра после рейса (км)</label>
+          <input type="text" id="odoAfter" class="form-control auto-field" readonly placeholder="= одометр до + пройдено км">
+        </div>
+      </div>
+
+      <div style="display:flex; gap:12px;">
+        <button type="submit" class="btn btn-gold">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20,6 9,17 4,12"/></svg>
+          Сохранить путевой лист
+        </button>
+        <a href="{% url 'waybill_list' %}" class="btn btn-outline">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const vehicleSelect = document.getElementById('vehicle-select');
+const fuelBeforeInput = document.querySelector('[name="fuel_before"]');
+const odoBeforeInput = document.querySelector('[name="odometer_before"]');
+const kmInput = document.getElementById('km-driven');
+const fuelRecInput = document.getElementById('fuel-received');
+const fuelSpentInput = document.getElementById('fuel-spent');
+const fuelAfterOut = document.getElementById('fuelAfter');
+const odoAfterOut = document.getElementById('odoAfter');
+
+function recalc() {
+  const fb = parseFloat(fuelBeforeInput.value) || 0;
+  const fr = parseFloat(fuelRecInput.value) || 0;
+  const fs = parseFloat(fuelSpentInput.value) || 0;
+  const km = parseFloat(kmInput.value) || 0;
+  const ob = parseFloat(odoBeforeInput.value) || 0;
+  fuelAfterOut.value = (fb + fr - fs).toFixed(2);
+  odoAfterOut.value = (ob + km).toFixed(1);
+}
+
+[fuelBeforeInput, odoBeforeInput, kmInput, fuelRecInput, fuelSpentInput].forEach(el => {
+  if (el) el.addEventListener('input', recalc);
+});
+
+vehicleSelect && vehicleSelect.addEventListener('change', function() {
+  const vid = this.value;
+  if (!vid) return;
+  fetch(`/api/vehicle-last-data/?vehicle_id=${vid}`)
+    .then(r => r.json())
+    .then(data => {
+      if (data.has_data) {
+        fuelBeforeInput.value = data.fuel_before;
+        odoBeforeInput.value = data.odometer_before;
+        document.getElementById('fuelBeforeNote').style.display = 'none';
+        document.getElementById('odoBeforeNote').style.display = 'none';
+        fuelBeforeInput.style.display = 'block';
+        odoBeforeInput.style.display = 'block';
+      } else {
+        fuelBeforeInput.value = '';
+        odoBeforeInput.value = '';
+        fuelBeforeInput.style.display = 'none';
+        odoBeforeInput.style.display = 'none';
+        document.getElementById('fuelBeforeNote').style.display = 'block';
+        document.getElementById('odoBeforeNote').style.display = 'block';
+        // Still allow manual entry by showing them after note click
+        setTimeout(() => {
+          fuelBeforeInput.style.display = 'block';
+          odoBeforeInput.style.display = 'block';
+          fuelBeforeInput.removeAttribute('readonly');
+          odoBeforeInput.removeAttribute('readonly');
+        }, 100);
+      }
+      recalc();
+    });
+});
+
+// Make before fields editable if first trip
+fuelBeforeInput.addEventListener('click', () => fuelBeforeInput.removeAttribute('readonly'));
+odoBeforeInput.addEventListener('click', () => odoBeforeInput.removeAttribute('readonly'));
+</script>
+{% endblock %}

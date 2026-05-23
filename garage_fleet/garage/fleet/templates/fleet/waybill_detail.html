@@ -1,0 +1,26 @@
+{% extends 'fleet/base.html' %}
+{% block title %}Путевой лист №{{ waybill.waybill_number }}{% endblock %}
+{% block topbar_title %}Путевой лист{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Путевой лист №{{ waybill.waybill_number }}</h1>
+  <a href="{% url 'waybill_list' %}" class="btn btn-outline">← Назад</a>
+</div>
+<div class="card" style="max-width:700px;">
+  <div class="card-body">
+    <table style="width:100%;">
+      <tr><td style="padding:8px 0; color:#6b7280;">Дата</td><td><strong>{{ waybill.date|date:"d.m.Y" }}</strong></td></tr>
+      <tr><td style="padding:8px 0; color:#6b7280;">Автомобиль</td><td><strong>{{ waybill.vehicle }}</strong></td></tr>
+      <tr><td style="padding:8px 0; color:#6b7280;">Водитель</td><td>{{ waybill.driver.full_name|default:"—" }}</td></tr>
+      <tr><td style="padding:8px 0; color:#6b7280;">Одометр до</td><td>{{ waybill.odometer_before }} км</td></tr>
+      <tr><td style="padding:8px 0; color:#6b7280;">Одометр после</td><td>{{ waybill.odometer_after }} км</td></tr>
+      <tr><td style="padding:8px 0; color:#6b7280;">Пройдено</td><td><strong>{{ waybill.km_driven }} км</strong></td></tr>
+      <tr><td style="padding:8px 0; color:#6b7280;">Топливо до</td><td>{{ waybill.fuel_before }} л</td></tr>
+      <tr><td style="padding:8px 0; color:#6b7280;">Получено топлива</td><td>{{ waybill.fuel_received }} л</td></tr>
+      <tr><td style="padding:8px 0; color:#6b7280;">Израсходовано</td><td>{{ waybill.fuel_spent }} л</td></tr>
+      <tr><td style="padding:8px 0; color:#6b7280;">Топливо после</td><td><strong>{{ waybill.fuel_after }} л</strong></td></tr>
+    </table>
+  </div>
+</div>
+{% endblock %}

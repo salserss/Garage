@@ -1,0 +1,56 @@
+{% extends 'fleet/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block topbar_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ title }}</h1>
+    <p class="page-subtitle">Данные водительского удостоверения и личные данные</p>
+  </div>
+  <a href="{% url 'driver_list' %}" class="btn btn-outline">← Назад к списку</a>
+</div>
+
+<div class="card" style="max-width: 760px;">
+  <div class="card-header">
+    <span class="card-title">Данные водителя</span>
+  </div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">{{ form.full_name.label }}</label>
+          {{ form.full_name }}
+        </div>
+      </div>
+      <hr class="gold-divider">
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label class="form-label">{{ form.license_series.label }}</label>
+          {{ form.license_series }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ form.license_number.label }}</label>
+          {{ form.license_number }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ form.license_valid_until.label }}</label>
+          {{ form.license_valid_until }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ form.birth_date.label }}</label>
+          {{ form.birth_date }}
+        </div>
+      </div>
+      <div style="margin-top:28px; display:flex; gap:12px;">
+        <button type="submit" class="btn btn-gold">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20,6 9,17 4,12"/></svg>
+          Сохранить
+        </button>
+        <a href="{% url 'driver_list' %}" class="btn btn-outline">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

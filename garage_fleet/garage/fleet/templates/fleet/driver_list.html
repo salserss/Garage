@@ -1,0 +1,68 @@
+{% extends 'fleet/base.html' %}
+{% block title %}Водители{% endblock %}
+{% block topbar_title %}Водители{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Реестр водителей</h1>
+    <p class="page-subtitle">Список водителей и их удостоверений</p>
+  </div>
+  {% if user.is_staff %}
+  <a href="{% url 'driver_add' %}" class="btn btn-gold">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Добавить водителя
+  </a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ФИО водителя</th>
+          <th>Серия и номер ВУ</th>
+          <th>Действительно до</th>
+          <th>Дата рождения</th>
+          <th>Автомобиль</th>
+          {% if user.is_staff %}<th>Действия</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in drivers %}
+        <tr>
+          <td><strong>{{ d.full_name }}</strong></td>
+          <td style="font-family:monospace;">{{ d.license_series }} {{ d.license_number }}</td>
+          <td>
+            <span {% if d.license_valid_until < today %}style="color:#d42b2b; font-weight:600;"{% endif %}>
+              {{ d.license_valid_until|date:"d.m.Y" }}
+            </span>
+          </td>
+          <td>{{ d.birth_date|date:"d.m.Y" }}</td>
+          <td>
+            {% for v in d.vehicles.all %}
+              <span class="badge badge-navy">{{ v.license_plate }}</span>
+            {% empty %}
+              <span class="no-data-pill">Нет авто</span>
+            {% endfor %}
+          </td>
+          {% if user.is_staff %}
+          <td>
+            <div class="action-bar">
+              <a href="{% url 'driver_edit' d.pk %}" class="btn btn-outline btn-sm">Изменить</a>
+              <a href="{% url 'driver_delete' d.pk %}" class="btn btn-danger btn-sm">Удалить</a>
+            </div>
+          </td>
+          {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">
+          <div class="empty-state"><p>Водители не добавлены</p></div>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
